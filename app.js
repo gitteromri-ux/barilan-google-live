@@ -51,7 +51,7 @@ function build(data,today){
   var gDay=String(g.updated||'').slice(0,10);
   var h='<h1>Bar-Ilan Google campaigns</h1>';
   h+='<p class=m>Longevity Life Academy × Bar-Ilan · Google Search, United States · 30-day test, 22 Dec to 20 Jan · Israel time</p>';
-  h+='<div class=upd><b>Leads and visits:</b> updated '+hm(s.updated)+'<br><b>Google spend and clicks:</b> updated '+hm(g.updated)+'<br>This page refreshes itself every 5 minutes.</div>';
+  h+='<div class=upd><b>Leads and visits:</b> updated '+hm(s.updated)+'<br><b>Google spend and clicks:</b> updated '+hm(g.updated)+'<br>This page refreshes itself every 2 minutes.</div>';
   if(gDay&&gDay<today)h+='<div class=upd style="border-color:#b45309;color:#b45309;font-weight:600">Google spend and clicks stop at '+hm(g.updated)+'. Leads and visits are current.</div>';
   var tg=target(today);
   var budget=0;Object.keys(CAMP).forEach(function(id){var r=cd.filter(function(x){return x.campaign_id==id;});if(r.length)budget+=n(r[r.length-1].budget_micros)/1e6;});
