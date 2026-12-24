@@ -75,7 +75,7 @@ function build(data,today){
     h+='<div class=card><h4>Since launch</h4>'+stats(x.g,x.s,hasAd,null)+'</div>';
     var terms={};st.filter(function(r){return r.ad_group_id==x.id;}).forEach(function(r){var t=terms[r.search_term]||(terms[r.search_term]={c:0,i:0,m:0});t.c+=n(r.clicks);t.i+=n(r.impressions);t.m+=n(r.cost_micros);});
     var tl=Object.keys(terms).map(function(k){return {k:k,c:terms[k].c,i:terms[k].i,m:terms[k].m};}).sort(function(a,b){return (b.c-a.c)||(b.i-a.i);}).slice(0,12);
-    h+='<div class=card><h4>Search terms people typed (Google Ads, since launch)</h4><ul>'+(tl.length?tl.map(function(t){return li(t.k,I(t.c)+' clicks · '+M(t.m/1e6));}).join(''):li('Search terms',NM()))+'</ul></div>';
+    var tc=0;st.filter(function(r){return r.ad_group_id==x.id;}).forEach(function(r){tc+=n(r.clicks);});var gc=sum(x.g,'clicks');h+='<div class=card><h4>Search terms people typed (Google Ads, since launch)'+(hasAd&&gc>tc?' · Google reveals the terms behind '+I(tc)+' of '+I(gc)+' clicks':'')+'</h4><ul>'+(tl.length?tl.map(function(t){return li(t.k,I(t.c)+' clicks · '+M(t.m/1e6));}).join(''):li('Search terms',NM()))+'</ul></div>';
     var kw={};sk.filter(function(r){return r.ag==x.id;}).forEach(function(r){var k=(r.kw||'(none)')+(r.mt?' ['+({p:'phrase',e:'exact',b:'broad'}[r.mt]||r.mt)+']':'');kw[k]=(kw[k]||0)+n(r.visits);});
     var kl=Object.keys(kw).map(function(k){return {k:k,v:kw[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,12);
     h+='<div class=card><h4>Keywords that brought visits (measured on the page, since launch)</h4><ul>'+(kl.length?kl.map(function(t){return li(t.k,I(t.v)+' visits');}).join(''):li('No visit recorded','–'))+'</ul></div></section>';});
