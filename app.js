@@ -77,7 +77,8 @@ function build(data,today){
   list.sort(function(a,b){return (b.leads-a.leads)||(b.cost-a.cost)||(b.vis-a.vis);});
   function label(x){var f=info[x.id]||{};if(f.name)return f.name;var top=null;sk.forEach(function(r){if(r.ag==x.id&&r.kw&&(!top||n(r.visits)>n(top.visits)))top=r;});return top?'“'+top.kw+'” ad group':'Ad group '+x.id;}
   function camp(x){var f=info[x.id]||{};if(f.camp&&CAMP[f.camp])return CAMP[f.camp].tag;return f.cid?'#'+f.cid:'';}
-  h+='<h2>Ad groups · '+list.length+' with traffic</h2><p class=m>Sorted by leads, then spend. Tap an ad group to open its numbers and the searches people typed.</p>';
+  var quiet=list.filter(function(x){return !(x.cost>0||x.vis>0||x.leads>0);});list=list.filter(function(x){return x.cost>0||x.vis>0||x.leads>0;});
+  h+='<h2>Ad groups · '+list.length+' with clicks or visits</h2><p class=m>Sorted by leads, then spend. Tap an ad group to open its numbers and the searches people typed.</p>';
   if(!hasAd)h+='<div class=upd style="border-color:#b45309;color:#b45309;font-weight:600">Google spend per ad group and search terms are not connected yet. Visits, form opens and leads are current.</div>';
   list.forEach(function(x){var f=info[x.id]||{};var paused=/paus/i.test(f.status||'');
     var gt=x.g.filter(function(r){return r.date==today;}),stt=x.s.filter(function(r){return r.d==today;});
@@ -91,6 +92,7 @@ function build(data,today){
     var kw={};sk.filter(function(r){return r.ag==x.id;}).forEach(function(r){var k=(r.kw||'(none)')+(r.mt?' ['+({p:'phrase',e:'exact',b:'broad'}[r.mt]||r.mt)+']':'');kw[k]=(kw[k]||0)+n(r.visits);});
     var kl=Object.keys(kw).map(function(k){return {k:k,v:kw[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,12);
     h+='<h4>Our keywords that brought visits (measured on the page)</h4><ul>'+(kl.length?kl.map(function(t){return li(t.k,I(t.v)+(t.v==1?' visit':' visits'));}).join(''):li('No visit recorded','–'))+'</ul></div></details>';});
+  if(quiet.length){h+='<details class=ag><summary><span class=n>'+quiet.length+' more ad groups: shown on Google, no click yet</span><span class=l>Tap to see how many times each was shown</span></summary><div class=in><ul>'+quiet.map(function(x){return li(label(x)+' · '+camp(x),'shown '+I(sum(x.g,'impressions'))+'×');}).join('')+'</ul></div></details>';}
   var tm=(s.time||[])[0],dv=s.devices||[],sts=s.states||[];
   if(tm){var tot=sum(dv,'n'),mob=0;dv.forEach(function(x){if(x.k=='Mobile')mob=n(x.n);});
     h+='<h2>Who visits</h2><div class=card><ul>'+li('On a phone',tot?Math.round(mob/tot*100)+'%':'–')+li('Average visit',I(n(tm.avg_s))+' seconds')+li('Stayed 30 seconds or more',I(n(tm.s30))+' of '+I(n(tm.n)))+li('Stayed 60 seconds or more',I(n(tm.s60))+' of '+I(n(tm.n)))+'</ul><h4 style="margin-top:8px">Top states</h4><ul>'+sts.filter(function(x){return x.k;}).slice(0,5).map(function(x){return li(x.k,I(n(x.n))+' visits');}).join('')+'</ul></div>';}
