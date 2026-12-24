@@ -1,0 +1,94 @@
+var CAMP={'23824147633':{cid:'116641',name:'Coach certification searches',tag:'#116641'},'23842758672':{cid:'116770',name:'Longevity training searches',tag:'#116770'}};
+var TARGETS=[['2026-12-24','2026-12-27','5 to 7'],['2026-12-28','2026-12-31','7 to 10'],['2027-01-01','2027-01-09','15'],['2027-01-10','2027-01-20','18']];
+var START='2026-12-22';
+function n(v){var x=parseFloat(v);return isNaN(x)?0:x;}
+function I(v){return Math.round(v).toLocaleString('en-US');}
+function M(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function li(a,b){return '<li><span>'+esc(a)+'</span><b>'+b+'</b></li>';}
+function sum(rows,k){var t=0;for(var i=0;i<rows.length;i++)t+=n(rows[i][k]);return t;}
+function target(d){for(var i=0;i<TARGETS.length;i++){if(d>=TARGETS[i][0]&&d<=TARGETS[i][1])return TARGETS[i][2];}return null;}
+function NM(){return '<span style="color:#b45309;font-weight:600">not measured yet</span>';}
+function when(t){return t?esc(String(t).replace('T',' ').slice(0,16)):'never';}
+function stats(g,s,hasG,budget){
+  var imp=sum(g,'impressions'),cl=sum(g,'clicks'),cost=sum(g,'cost_micros')/1e6,conv=sum(g,'conversions');
+  var vis=sum(s,'visits'),op=sum(s,'opens'),ld=sum(s,'leads');
+  var h='';
+  if(budget!=null)h+=li('Daily budget',M(budget));
+  h+=li('Spend',hasG?M(cost):NM());
+  if(budget!=null&&hasG)h+=li('Share of daily budget used',budget?Math.round(cost/budget*100)+'%':'–');
+  h+=li('Impressions',hasG?I(imp):NM());
+  h+=li('Clicks',hasG?I(cl):NM());
+  h+=li('CTR (clicks ÷ impressions)',hasG?(imp?(cl/imp*100).toFixed(2)+'%':'–'):NM());
+  h+=li('CPC (spend ÷ clicks)',hasG?(cl?M(cost/cl):'–'):NM());
+  h+=li('Visits to the page',I(vis));
+  h+=li('Lead form opened',I(op));
+  h+=li('Leads (form sent, site count)','<span style="color:#15803d">'+I(ld)+'</span>');
+  h+=li('Leads recorded by Google',hasG?I(conv):NM());
+  h+=li('CPL (spend ÷ leads)',hasG?(ld?M(cost/ld):'– (no lead yet)'):NM());
+  return '<ul>'+h+'</ul>';
+}
+function build(data,today){
+  var g=data.google||{},s=data.site||{};
+  var cd=g.campaign_daily||[],ad=g.adgroup_daily||[],st=g.search_terms_daily||[],ags=g.adgroups||[];
+  var sd=s.daily||[],sa=s.adgroup||[],sk=s.keywords||[];
+  var hasAd=ad.length>0;
+  var gDay=String(g.updated||'').slice(0,10);
+  var h='<h1>Bar-Ilan Google campaigns · live</h1>';
+  h+='<p class=m>Longevity Life Academy × Bar-Ilan · Google Search, United States · 30-day test, 22 Dec to 20 Jan · all times Israel time.<br>Site numbers (visits, form, leads) read '+when(s.updated)+' from the page tracking. Google Ads numbers (spend, impressions, clicks) read '+when(g.updated)+' · source: '+esc(g.source||'not connected')+'.<br>This page reloads its numbers by itself every 5 minutes.</p>';
+  if(gDay&&gDay<today)h+='<p class=m style="color:#b45309;font-weight:600">Google Ads numbers below stop at '+when(g.updated)+'. Site numbers are current.</p>';
+  var tg=target(today);
+  var budget=0;Object.keys(CAMP).forEach(function(id){var r=cd.filter(function(x){return x.campaign_id==id;});if(r.length)budget+=n(r[r.length-1].budget_micros)/1e6;});
+  h+='<h2>Account totals</h2>';
+  h+='<div class=card><h3>Today · '+today+(tg?' · lead target '+tg+' a day':'')+'</h3>'+stats(cd.filter(function(x){return x.date==today;}),sd.filter(function(x){return x.d==today;}),cd.length>0,budget||null)+'</div>';
+  h+='<div class=card><h3>Since launch · 22 Dec</h3>'+stats(cd,sd,cd.length>0,null)+'</div>';
+  h+='<div class=ch><h4>Today by hour: visits to the page and leads</h4><canvas id=c1></canvas></div>';
+  h+='<div class=ch><h4>Day by day: spend and leads</h4><canvas id=c2></canvas></div>';
+  var tm=(s.time||[])[0],dv=s.devices||[],sts=s.states||[];
+  if(tm){var tot=sum(dv,'n'),mob=0;dv.forEach(function(x){if(x.k=='Mobile')mob=n(x.n);});
+    h+='<div class=card><h3>Who visits</h3><ul>'+li('On a phone',tot?Math.round(mob/tot*100)+'%':'–')+li('Average visit',I(n(tm.avg_s))+' seconds')+li('Stayed 30 seconds or more',I(n(tm.s30))+' of '+I(n(tm.n)))+li('Stayed 60 seconds or more',I(n(tm.s60))+' of '+I(n(tm.n)))+li('Top states',esc(sts.filter(function(x){return x.k;}).slice(0,5).map(function(x){return x.k+' '+x.n;}).join(' · ')))+'</ul></div>';}
+  var L=s.leads||[];
+  h+='<div class=card><h3>Leads, newest first</h3><ul>'+(L.length?L.map(function(x){return li(x.t+' · '+(x.st||'')+' · '+(x.dev||''),'#'+esc(x.cid)+' · '+esc(x.kw||''));}).join(''):li('No lead yet','–'))+'</ul></div>';
+  h+='<h2>Campaigns</h2>';
+  Object.keys(CAMP).forEach(function(id){var c=CAMP[id];var rows=cd.filter(function(x){return x.campaign_id==id;});var last=rows[rows.length-1]||{};
+    var b=rows.length?n(last.budget_micros)/1e6:null;
+    h+='<h3 style="margin-top:18px">'+esc(c.name)+' · '+c.tag+'</h3><p class=m>'+esc(last.campaign_name||'')+(last.campaign_status?' · '+esc(last.campaign_status):'')+(last.bid_strategy?' · bidding '+esc(String(last.bid_strategy).replace('TARGET_SPEND','Maximize clicks').replace('MAXIMIZE_CONVERSIONS','Maximize conversions')):'')+'</p>';
+    h+='<div class=card><h4>Today</h4>'+stats(rows.filter(function(x){return x.date==today;}),sd.filter(function(x){return x.cid==c.cid&&x.d==today;}),rows.length>0,b)+'</div>';
+    h+='<div class=card><h4>Since launch</h4>'+stats(rows,sd.filter(function(x){return x.cid==c.cid;}),rows.length>0,null)+'</div>';});
+  var ids={},info={};
+  ags.forEach(function(x){info[x.ad_group_id]={name:x.ad_group_name,status:x.ad_group_status,camp:x.campaign_id};});
+  ad.forEach(function(x){ids[x.ad_group_id]=1;if(!info[x.ad_group_id])info[x.ad_group_id]={name:x.ad_group_name,status:x.ad_group_status,camp:x.campaign_id};});
+  sa.forEach(function(x){if(x.ag&&x.ag!='null'&&x.ag!='undefined'){ids[x.ag]=1;if(!info[x.ag])info[x.ag]={name:null,status:null,cid:x.cid};else if(!info[x.ag].cid)info[x.ag].cid=x.cid;}});
+  var list=Object.keys(ids).map(function(id){var gr=ad.filter(function(x){return x.ad_group_id==id;}),sr=sa.filter(function(x){return x.ag==id;});
+    return {id:id,g:gr,s:sr,cost:sum(gr,'cost_micros'),vis:sum(sr,'visits'),leads:sum(sr,'leads')};});
+  list.sort(function(a,b){return (b.leads-a.leads)||(b.cost-a.cost)||(b.vis-a.vis);});
+  function label(x){var f=info[x.id]||{};if(f.name)return f.name;var top=null;sk.forEach(function(r){if(r.ag==x.id&&r.kw&&(!top||n(r.visits)>n(top.visits)))top=r;});return top?'“'+top.kw+'” ad group':'Ad group '+x.id;}
+  function camp(x){var f=info[x.id]||{};if(f.camp&&CAMP[f.camp])return CAMP[f.camp].tag;return f.cid?'#'+f.cid:'';}
+  h+='<h2>Ad groups ('+list.length+' with traffic)</h2>';
+  if(!hasAd)h+='<p class=m style="color:#b45309;font-weight:600">Google Ads per ad group numbers and search terms are not connected yet. Visits, form opens, leads and the keywords that brought each visit are measured on the page and are current.</p>';
+  h+='<ul class=nav>'+list.map(function(x){return '<li><a href="#g'+x.id+'">'+esc(label(x))+' · '+camp(x)+'</a> · '+I(x.vis)+' visits · '+I(x.leads)+' leads</li>';}).join('')+'</ul>';
+  list.forEach(function(x){var f=info[x.id]||{};
+    h+='<section id="g'+x.id+'"><h2>'+esc(label(x))+'</h2><p class=m>'+(f.status?esc(f.status)+' · ':'')+'ad group '+x.id+' · campaign '+camp(x)+'</p>';
+    h+='<div class=card><h4>Today</h4>'+stats(x.g.filter(function(r){return r.date==today;}),x.s.filter(function(r){return r.d==today;}),hasAd,null)+'</div>';
+    h+='<div class=card><h4>Since launch</h4>'+stats(x.g,x.s,hasAd,null)+'</div>';
+    var terms={};st.filter(function(r){return r.ad_group_id==x.id;}).forEach(function(r){var t=terms[r.search_term]||(terms[r.search_term]={c:0,i:0,m:0});t.c+=n(r.clicks);t.i+=n(r.impressions);t.m+=n(r.cost_micros);});
+    var tl=Object.keys(terms).map(function(k){return {k:k,c:terms[k].c,i:terms[k].i,m:terms[k].m};}).sort(function(a,b){return (b.c-a.c)||(b.i-a.i);}).slice(0,12);
+    h+='<div class=card><h4>Search terms people typed (Google Ads, since launch)</h4><ul>'+(tl.length?tl.map(function(t){return li(t.k,I(t.c)+' clicks · '+M(t.m/1e6));}).join(''):li('Search terms',NM()))+'</ul></div>';
+    var kw={};sk.filter(function(r){return r.ag==x.id;}).forEach(function(r){var k=(r.kw||'(none)')+(r.mt?' ['+({p:'phrase',e:'exact',b:'broad'}[r.mt]||r.mt)+']':'');kw[k]=(kw[k]||0)+n(r.visits);});
+    var kl=Object.keys(kw).map(function(k){return {k:k,v:kw[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,12);
+    h+='<div class=card><h4>Keywords that brought visits (measured on the page, since launch)</h4><ul>'+(kl.length?kl.map(function(t){return li(t.k,I(t.v)+' visits');}).join(''):li('No visit recorded','–'))+'</ul></div></section>';});
+  h+='<p class=m>Sources: Google Ads account 252-682-6197 (campaigns #116641 and #116770) for spend, impressions, clicks and Google-recorded conversions. Page tracking for visits, form opens and leads; test visits are excluded and only visits that arrived from a Google ad are counted. A lead is a successfully sent request form. Days are Israel days, the same as the Google Ads account.</p>';
+  return h;
+}
+function charts(data,today){
+  if(typeof Chart==='undefined')return;
+  var s=data.site||{},g=data.google||{};
+  var hrs=[],v=[],l=[];for(var i=0;i<24;i++){hrs.push(i+':00');v.push(0);l.push(0);}
+  (s.hourly||[]).forEach(function(r){v[n(r.h)]=n(r.visits);l[n(r.h)]=n(r.leads);});
+  new Chart(document.getElementById('c1'),{type:'bar',data:{labels:hrs,datasets:[{label:'Visits',data:v,backgroundColor:'#2563eb'},{label:'Leads',data:l,backgroundColor:'#16a34a'}]},options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  var days={};(g.campaign_daily||[]).forEach(function(r){(days[r.date]=days[r.date]||{c:0,l:0}).c+=n(r.cost_micros)/1e6;});
+  (s.daily||[]).forEach(function(r){(days[r.d]=days[r.d]||{c:0,l:0}).l+=n(r.leads);});
+  var ks=Object.keys(days).sort();
+  new Chart(document.getElementById('c2'),{data:{labels:ks.map(function(k){return k.slice(5);}),datasets:[{type:'bar',label:'Spend $',data:ks.map(function(k){return Math.round(days[k].c*100)/100;}),backgroundColor:'#2563eb',yAxisID:'y'},{type:'line',label:'Leads',data:ks.map(function(k){return days[k].l;}),borderColor:'#16a34a',backgroundColor:'#16a34a',yAxisID:'y1'}]},options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',ticks:{precision:0},grid:{drawOnChartArea:false}}}}});
+}
+if(typeof module!=='undefined')module.exports={build:build};
