@@ -42,8 +42,8 @@ function build(data,today){
   h+='<h2>Account totals</h2>';
   h+='<div class=card><h3>Today · '+today+(tg?' · lead target '+tg+' a day':'')+'</h3>'+stats(cd.filter(function(x){return x.date==today;}),sd.filter(function(x){return x.d==today;}),cd.length>0,budget||null)+'</div>';
   h+='<div class=card><h3>Since launch · 22 Dec</h3>'+stats(cd,sd,cd.length>0,null)+'</div>';
-  h+='<div class=ch><h4>Today by hour: visits to the page and leads</h4><canvas id=c1></canvas></div>';
-  h+='<div class=ch><h4>Day by day: spend and leads</h4><canvas id=c2></canvas></div>';
+  h+='<div class=ch><h4>Today by hour: visits to the page and leads</h4><div style="position:relative;height:225px;width:100%"><canvas id=c1></canvas></div></div>';
+  h+='<div class=ch><h4>Day by day: spend and leads</h4><div style="position:relative;height:225px;width:100%"><canvas id=c2></canvas></div></div>';
   var tm=(s.time||[])[0],dv=s.devices||[],sts=s.states||[];
   if(tm){var tot=sum(dv,'n'),mob=0;dv.forEach(function(x){if(x.k=='Mobile')mob=n(x.n);});
     h+='<div class=card><h3>Who visits</h3><ul>'+li('On a phone',tot?Math.round(mob/tot*100)+'%':'–')+li('Average visit',I(n(tm.avg_s))+' seconds')+li('Stayed 30 seconds or more',I(n(tm.s30))+' of '+I(n(tm.n)))+li('Stayed 60 seconds or more',I(n(tm.s60))+' of '+I(n(tm.n)))+li('Top states',esc(sts.filter(function(x){return x.k;}).slice(0,5).map(function(x){return x.k+' '+x.n;}).join(' · ')))+'</ul></div>';}
