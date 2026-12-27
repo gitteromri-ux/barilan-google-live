@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar-Ilan results by day</title>
+<style>
+:root{--bg:#F4F3EE;--card:#fff;--ink:#23231F;--muted:#626259;--line:#DEDDD6;--teal:#1B707B;--tint:#E9F3F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:12px 12px 8px;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 4px;font-weight:650}
+.note{color:var(--muted);font-size:13px;margin:0 0 10px}
+.days{display:flex;gap:6px;overflow:auto}
+.days button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:16px;font-weight:650}
+.days button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+main{padding:12px;max-width:720px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin:0 0 10px}
+.card h2{font-size:17px;margin:0 0 2px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 8px}
+.nums{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-weight:650;margin-bottom:6px}
+.nums small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.lead{color:#166534;font-weight:650}
+.search{margin:0;font-size:15px}
+.rules{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+<header>
+  <h1>Bar-Ilan, one day at a time</h1>
+  <p class="note">Static snapshot. Spend read 6:40 PM Israel, 27 Dec. Search terms read 7:05 PM. Tap a day. Only that day shows.</p>
+  <div class="days" id="days"></div>
+</header>
+<main id="app"></main>
+<script src="data.js"></script>
+<script>
+var order=['2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
+var cur='2026-12-27';
+function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function render(){
+  var d=DATA[cur];
+  document.getElementById('days').innerHTML=order.map(function(k){
+    return '<button type="button" class="'+(k==cur?'on':'')+'" data-d="'+k+'">'+DATA[k].short+'</button>';
+  }).join('');
+  var h='<div class="kpis">'
+    +'<div class="kpi"><b>'+money(d.spend)+'</b><span>Spend</span></div>'
+    +'<div class="kpi"><b>'+d.clicks+'</b><span>Clicks</span></div>'
+    +'<div class="kpi"><b>'+d.impr.toLocaleString('en-US')+'</b><span>Impressions</span></div>'
+    +'<div class="kpi"><b>'+d.leads+'</b><span>Website leads</span></div></div>';
+  h+='<p class="rules">United States, Search only. Coaches: $475 a day, Maximize clicks, $12 cap. Longevity: $199 a day, Manual CPC. Canada is paused.</p>';
+  d.rows.forEach(function(r){
+    h+='<article class="card"><h2>'+r.name+'</h2><p class="meta">'+r.camp+' · '+r.rule+'</p>'
+      +'<div class="nums"><div>'+money(r.spend)+'<small>Spend</small></div><div>'+r.impr.toLocaleString('en-US')+'<small>Impr</small></div><div>'+r.clicks+'<small>Clicks</small></div></div>'
+      +'<p class="'+(r.leads=='0'?'search':'search lead')+'">'+(r.leads=='0'?'No lead':'Lead: '+r.leads)+'</p>'
+      +'<p class="search">'+r.searches+'</p></article>';
+  });
+  document.getElementById('app').innerHTML=h;
+}
+document.getElementById('days').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return; cur=b.getAttribute('data-d'); render(); window.scrollTo(0,0);
+});
+render();
+</script>
