@@ -1,12 +1,404 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>Bar-Ilan Google campaigns · live</title>
-<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:auto;padding:12px;color:#111;background:#f6f7f9;font-size:16px;-webkit-text-size-adjust:100%}h1{font-size:24px;margin:6px 0 2px}h2{font-size:19px;margin:26px 0 8px;border-top:3px solid #2563eb;padding-top:10px}h3{font-size:16px;margin:12px 0 6px}h4{font-size:14px;margin:12px 0 4px;color:#222}.m{font-size:13px;color:#4b5563;margin:4px 0}.card{background:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;box-shadow:0 1px 2px #0001}ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eee;font-size:15px}li:last-child{border-bottom:0}li b{text-align:right;white-space:nowrap}li span{min-width:0;overflow-wrap:anywhere}.ch{background:#fff;border-radius:12px;padding:10px;margin:8px 0;overflow:hidden}.upd{background:#fff;border-left:4px solid #2563eb;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.5;margin:8px 0}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tile{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px #0001;min-width:0}.tile .k{font-size:13px;color:#4b5563}.tile .v{font-size:26px;font-weight:700;line-height:1.2}.tile .s{font-size:12.5px;color:#4b5563;margin-top:2px}.tile.lead,.tile.wide{grid-column:1/-1}.tile.lead{background:#166534;color:#fff}.tile.lead .k,.tile.lead .s{color:#f0fdf4}.tile.lead .k{font-size:15px}.tile.lead .v{font-size:44px}details.ag{background:#fff;border-radius:12px;margin:8px 0;box-shadow:0 1px 2px #0001}details.ag summary{padding:11px 34px 11px 12px;cursor:pointer;list-style:none;position:relative}details.ag summary::-webkit-details-marker{display:none}details.ag summary::after{content:"+";position:absolute;right:12px;top:8px;font-size:24px;color:#2563eb;font-weight:700}details.ag[open] summary::after{content:"–"}summary .n{font-weight:700;font-size:16px;display:block}summary .l{font-size:14px;color:#374151;display:block;margin-top:3px}.pz{font-size:12px;font-weight:600;color:#b45309}details .in{padding:0 12px 12px;border-top:1px solid #eee}</style>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><body><div id=app><p class=m>Loading the live numbers…</p></div>
-<script src="app.js?v=8"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bar-Ilan leads · live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0A1E3A;
+    --navy-2: #132C52;
+    --paper: #F7F3EB;
+    --surface: #FFFFFF;
+    --border: #E5DFD3;
+    --ink: #111827;
+    --muted: #526074;
+    --gold: #B58A4C;
+    --gold-light: #E8C58A;
+    --green: #0F6B46;
+    --green-bright: #34D399;
+    --green-soft: #ECFDF5;
+    --green-border: #A7F3D0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  .hero {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 20px 16px 24px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .hero-in {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .logos {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .logos img {
+    height: 26px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+  .logos i {
+    width: 1px;
+    height: 20px;
+    background: rgba(255,255,255,0.25);
+    display: inline-block;
+  }
+  .hero h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(32px, 6vw, 46px);
+    line-height: 1.08;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .hero-sub {
+    color: #CBD5E1;
+    font-size: 14px;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green-bright);
+    display: inline-block;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+    flex-shrink: 0;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 14px 40px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 22px 0 10px;
+  }
+  .sec-head:first-child { margin-top: 2px; }
+  .sec-head h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: 26px;
+    color: var(--navy);
+    margin: 0;
+    line-height: 1.15;
+  }
+  .sec-note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .kpi-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi-grid.today-grid { grid-template-columns: 1.35fr 1fr 1fr 1fr; }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px 13px;
+    min-width: 0;
+  }
+  .kpi.hero-green {
+    background: var(--green);
+    border-color: var(--green);
+    color: #FFFFFF;
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 720px) {
+    .kpi.hero-green { grid-column: auto; }
+  }
+  .kpi.hero-navy {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+  }
+  .kpi .lbl {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi.hero-green .lbl { color: #D1FAE5; }
+  .kpi.hero-navy .lbl { color: var(--gold-light); }
+  .kpi .val {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+  }
+  .kpi.hero-green .val {
+    font-size: 40px;
+    color: #FFFFFF;
+  }
+  .kpi.hero-navy .val { color: #FFFFFF; }
+  .kpi .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi.hero-green .sub { color: #ECFDF5; }
+  .kpi.hero-navy .sub { color: #CBD5E1; }
+
+  .pace-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--navy);
+  }
+  .pace-bar b { color: var(--green); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .day-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .day-head {
+    display: none;
+  }
+  .day-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 11px 4px;
+    border-bottom: 1px solid #EFECE5;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-row:last-child { border-bottom: 0; }
+  .day-row.highlight {
+    background: #F6FBF8;
+    border-radius: 6px;
+    padding: 11px 8px;
+    margin: 2px -4px;
+  }
+  .day-date {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 15px;
+  }
+  .day-live {
+    font-weight: 600;
+    color: var(--green);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .day-leads-num {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--green);
+    text-align: right;
+  }
+  .day-leads-num.zero { color: #94A3B8; font-weight: 600; }
+  .day-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    align-items: center;
+  }
+  .day-meta b { color: var(--ink); font-weight: 600; }
+  .bar-track {
+    flex: 1 1 100%;
+    height: 6px;
+    background: #EDE8DC;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+  }
+  .bar-fill.early { background: #8BB6EE; }
+
+  @media (min-width: 720px) {
+    .day-head {
+      display: grid;
+      grid-template-columns: 150px 105px 1fr 100px 95px;
+      gap: 12px;
+      padding: 0 8px 8px;
+      border-bottom: 2px solid var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .day-head .r { text-align: right; }
+    .day-row {
+      display: grid;
+      grid-template-columns: 150px 105px 1fr 100px 95px;
+      gap: 12px;
+      padding: 10px 8px;
+    }
+    .day-row.highlight {
+      margin: 2px 0;
+      padding: 10px 8px;
+    }
+    .day-meta { display: contents; }
+    .day-cell-spend { text-align: right; font-weight: 600; color: var(--ink); font-size: 14px; }
+    .day-cell-bar { display: flex; align-items: center; gap: 10px; }
+    .day-cell-bar .bar-track { flex: 1; margin: 0; height: 8px; }
+    .day-cell-cpl { text-align: right; font-weight: 700; color: var(--navy); font-size: 14px; }
+    .day-cell-clicks { text-align: right; color: var(--muted); font-size: 14px; }
+    .mob-only { display: none !important; }
+  }
+  @media (max-width: 719px) {
+    .desk-only { display: none !important; }
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 780px) {
+    .two-col { grid-template-columns: 1fr 1fr; }
+  }
+  .chart-box {
+    position: relative;
+    height: 230px;
+    width: 100%;
+  }
+  .state-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #EFECE5;
+    font-size: 14px;
+  }
+  .state-row:last-child { border-bottom: 0; }
+  .state-name { width: 120px; flex-shrink: 0; font-weight: 600; color: var(--navy); }
+  .state-track { flex: 1; height: 8px; background: #EDE8DC; border-radius: 4px; overflow: hidden; }
+  .state-fill { height: 100%; background: var(--navy); border-radius: 4px; }
+  .state-n { width: 32px; text-align: right; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+  .lead-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #EFECE5;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lead-row:last-child { border-bottom: 0; }
+  .lead-time { font-weight: 600; color: var(--navy); white-space: nowrap; }
+  .lead-loc { color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+
+  .foot {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .loading {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="logos">
+      <img src="https://www.longevitylifeacademy.com/bar-ilan/assets/img/lla-logo-sm.png" alt="Longevity Life Academy">
+      <i></i>
+      <img src="https://www.longevitylifeacademy.com/bar-ilan/assets/img/biu-logo-white.png?v=en" alt="Bar-Ilan University">
+    </div>
+    <h1>Bar-Ilan leads &middot; live</h1>
+    <p class="hero-sub" id="hero-status"><span class="live-dot"></span><span>Loading live figures (Israel time)&hellip;</span></p>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="loading">Loading combined leads, spend, and cost per lead&hellip;</div>
+</main>
+
+<script src="app.js?v=10"></script>
 <script>
-function israelToday(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p;}
-var FEED='https://barilan-google-live-feed.gitter-omri.workers.dev/';
-function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json();}).then(function(d){if(!d||!d.site)throw new Error('empty');return d;});}
-function render(d){var t=israelToday();var y=window.scrollY;var op=[].map.call(document.querySelectorAll('details[open][id]'),function(e){return e.id;});document.getElementById('app').innerHTML=build(d,t);op.forEach(function(i){var e=document.getElementById(i);if(e)e.open=true;});try{charts(d,t);}catch(e){}window.scrollTo(0,y);}
-function load(){get(FEED+'?t='+Date.now()).catch(function(){return get('data.json?t='+Date.now());}).then(render).catch(function(e){if(!document.querySelector('.tiles'))document.getElementById('app').innerHTML='<p class=m>Could not load the numbers. Retrying in a minute.</p>';});}
-load();setInterval(load,120000);
-</script></body></html>
+(function() {
+  var FEED = 'https://barilan-google-live-feed.gitter-omri.workers.dev/';
+  function fetchValid(url) {
+    return fetch(url, { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d) { if (!d || !d.combined || !d.combined.days) throw new Error('stale'); return d; });
+  }
+  function load() {
+    var bust = '?t=' + Date.now();
+    fetchValid('data.json' + bust)
+      .catch(function() { return fetchValid(FEED + bust); })
+      .then(function(d) {
+        window.renderBarIlanDash(d);
+      })
+      .catch(function() {
+        var el = document.getElementById('app');
+        if (!el.querySelector('.kpi')) {
+          el.innerHTML = '<div class="loading">Could not load live numbers right now. Retrying automatically&hellip;</div>';
+        }
+      });
+  }
+  load();
+  setInterval(load, 120000);
+})();
+</script>
+</body>
+</html>
